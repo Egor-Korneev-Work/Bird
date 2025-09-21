@@ -1,0 +1,76 @@
+{% extends 'flatpages/base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "All Posts" %}{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h1 class="mb-4">{% trans "All Posts" %}</h1>
+
+    {% if posts %}
+        <div class="row">
+            {% for post in posts %}
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ post.title }}</h5>
+                            <p class="card-text text-muted small">
+                                <i class="fas fa-user me-1"></i>
+                                {{ post.author.username }}
+                                <i class="fas fa-clock me-1 ms-3"></i>
+                                {{ post.created_at|date:"d M Y H:i" }}
+                            </p>
+                            <p class="card-text">{{ post.content|truncatechars:150 }}</p>
+                            <a href="{% url 'post_detail' post.id %}" class="btn btn-primary btn-sm">
+                                {% trans "Read more" %}
+                                <i class="fas fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация -->
+        {% if is_paginated %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1">&laquo; {% trans "First" %}</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                &lsaquo; {{ page_obj.previous_page_number }}
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                {{ page_obj.next_page_number }} &rsaquo;
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">
+                                {% trans "Last" %} &raquo;
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+
+    {% else %}
+        <div class="alert alert-info text-center">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            {% trans "No posts found." %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
